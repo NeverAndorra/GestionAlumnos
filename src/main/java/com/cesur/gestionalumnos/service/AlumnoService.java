@@ -64,4 +64,19 @@ public class AlumnoService {
 
         repository.sobrescribirTodos(alumnos);
     }
+
+    public ArrayList<Alumno> buscarPorCiclo(String ciclo) throws IOException {
+
+        ArrayList<Alumno> alumnos = repository.obtenerTodos();
+
+        ArrayList<Alumno> resultado = new ArrayList<>();
+
+        for(Alumno alumno: alumnos) {
+            if(alumno.getCiclo().equalsIgnoreCase(ciclo)) {
+                resultado.add(alumno);
+            }
+        }
+
+        return resultado;
+    }
 }

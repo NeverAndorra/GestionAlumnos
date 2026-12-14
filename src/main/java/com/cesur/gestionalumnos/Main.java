@@ -36,7 +36,8 @@ public class Main {
             System.out.println("4. Eliminar alumno");
             System.out.println("5. Exportar alumnos a JSON");
             System.out.println("6. Importar alumnos desde JSON");
-            System.out.println("7. Salir");
+            System.out.println("7. Buscar alumno por ciclo");
+            System.out.println("8. Salir");
             System.out.println("");
             System.out.print("Selecciona una opción: ");
             opt = sc.nextInt();
@@ -119,6 +120,11 @@ public class Main {
                     break;
 
                 case 7:
+                    buscarAlumnoPorCiclo(sc, service);
+                    System.out.println("");
+                    break;
+
+                case 8:
                     System.out.println("Cerrando el programa...");
                     return;
             }
@@ -265,6 +271,27 @@ public class Main {
                 System.out.println("Opción incorrecta.");
                 break;
 
+        }
+
+    }
+
+    public static void buscarAlumnoPorCiclo(Scanner sc, AlumnoService service) {
+        
+        System.out.print("Introduce el ciclo del alumno: ");
+        String ciclo = sc.nextLine();
+            
+        try {
+            ArrayList<Alumno> resultado = service.buscarPorCiclo(ciclo);
+            if(resultado.isEmpty()) {
+                System.out.println("No hay resultados que coincidan con el ciclo: " + ciclo);
+                
+            } else {
+                for(Alumno alumno: resultado) {
+                    System.out.println(alumno);
+                }
+           }
+        } catch(IOException e) {
+            e.printStackTrace();
         }
     }
 }
