@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 
 import com.cesur.gestionalumnos.model.Alumno;
+import com.cesur.gestionalumnos.model.Estadisticas;
 import com.cesur.gestionalumnos.repository.AlumnoJsonRepository;
 import com.cesur.gestionalumnos.repository.AlumnoRepository;
 
@@ -78,5 +79,65 @@ public class AlumnoService {
         }
 
         return resultado;
+    }
+
+    public boolean modificarAlumno(String nombre, String nuevoNombre, int nuevaEdad, String nuevoCiclo) throws IOException {
+
+        ArrayList<Alumno> alumnos = repository.obtenerTodos();
+
+        for(Alumno alumno: alumnos) {
+            if(alumno.getNombre().equalsIgnoreCase(nombre)) {
+                alumno.setNombre(nuevoNombre);
+                alumno.setEdad(nuevaEdad);
+                alumno.setCiclo(nuevoCiclo);
+                repository.sobrescribirTodos(alumnos);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean exportarAlumnosPorCiclo(Path ruta, String ciclo) throws IOException {
+
+        ArrayList<Alumno> alumnos = buscarPorCiclo(ciclo);
+
+        if(!alumnos.isEmpty()) {
+            jsonRepository.escribir(ruta, alumnos);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public Estadisticas calcularEstadisticas() throws IOException {
+
+        ArrayList<Alumno> alumnos = repository.obtenerTodos();
+
+        if (alumnos.isEmpty()) {
+            return null;
+        }
+
+        int total = alumnos.size();
+        int sumaEdades = 0;
+
+        Alumno mayor = alumnos.get(0);
+        Alumno menor = alumnos.get(0);
+
+        for (Alumno alumno : alumnos) {
+
+            sumaEdades += alumno.getEdad();
+
+            if (alumno.getEdad() > mayor.getEdad()) {
+                mayor = alumno;
+            }
+
+            if (alumno.getEdad() < menor.getEdad()) {
+                menor = alumno;
+            }
+        }
+
+        double media = (double) sumaEdades / total;
+
+        return new Estadisticas(total, media, mayor, menor);
     }
 }

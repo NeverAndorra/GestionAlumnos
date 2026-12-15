@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 import com.cesur.gestionalumnos.model.Alumno;
+import com.cesur.gestionalumnos.model.Estadisticas;
 import com.cesur.gestionalumnos.repository.AlumnoJsonRepository;
 import com.cesur.gestionalumnos.repository.AlumnoRepository;
 import com.cesur.gestionalumnos.service.AlumnoService;
@@ -37,7 +38,10 @@ public class Main {
             System.out.println("5. Exportar alumnos a JSON");
             System.out.println("6. Importar alumnos desde JSON");
             System.out.println("7. Buscar alumno por ciclo");
-            System.out.println("8. Salir");
+            System.out.println("8. Modificar alumno");
+            System.out.println("9. Exportar alumnos por ciclo");
+            System.out.println("10. Mostrar estadisticas");
+            System.out.println("0. Salir");
             System.out.println("");
             System.out.print("Selecciona una opción: ");
             opt = sc.nextInt();
@@ -125,8 +129,24 @@ public class Main {
                     break;
 
                 case 8:
-                    System.out.println("Cerrando el programa...");
+                    modificarAlumno(sc, service);
+                    System.out.println("");
+                    break;
+                
+                case 9:
+                    exportarAlumnosPorCiclo(sc, service);
+                    System.out.println("");
+                    break;
+                    
+                case 10: 
+                    mostrarEstadisticas(service);
+                    System.out.println("");
+                    break;
+
+                case 0:
+                    System.out.println("Saliendo del programa...");
                     return;
+                
             }
 
         } while(true);
@@ -291,6 +311,92 @@ public class Main {
                 }
            }
         } catch(IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void modificarAlumno(Scanner sc, AlumnoService service) {
+        System.out.print("Introduce el nombre del alumno a modificar: ");
+        String nombre = sc.nextLine();
+        
+        System.out.print("Introduce el nuevo nombre: ");
+        String nuevoNombre = sc.nextLine();
+
+        System.out.print("Introduce la nueva edad: ");
+        int edad = sc.nextInt();
+        sc.nextLine(); // Limpiar el buffer
+
+        System.out.print("Introduce el nuevo ciclo: ");
+        String ciclo = sc.nextLine();
+
+        System.err.println("");
+
+        try {
+            boolean resultado = service.modificarAlumno(nombre, nuevoNombre, edad, ciclo);
+
+            if(resultado == true) {
+                System.out.println("Alumno modificado correctamente.");
+            } else {
+                System.out.println("No se encontró ningún alumno con el nombre: " + nombre);
+            }
+        } catch(IOException e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    private static void exportarAlumnosPorCiclo(Scanner sc, AlumnoService service) {
+        System.out.print("Introduce la ruta del archivo JSON: ");
+        String nombreArchivo = sc.nextLine();
+
+        System.out.print("Introduce el ciclo de los alumnos a exportar: ");
+        String ciclo = sc.nextLine();
+
+        try {
+            Path rutaJson = Path.of(nombreArchivo);
+
+            boolean resultado = service.exportarAlumnosPorCiclo(rutaJson, ciclo);
+
+            if(resultado == true) {
+                System.out.println("Alumnos exportados correctamente.");
+            } else {
+                System.out.println("No hay alumnos que coincidan con el ciclo: " + ciclo);
+            }
+
+        } catch (IOException | InvalidPathException e) {
+            System.out.println("Error al exportar: " + e.getMessage());
+        }
+    }
+
+    private static void mostrarEstadisticas(AlumnoService service) {
+
+        try {
+
+            Estadisticas estadisticas = service.calcularEstadisticas();
+
+            if (estadisticas == null) {
+                System.out.println("No hay alumnos registrados.");
+                return;
+            }
+
+            System.out.println("===== ESTADISTICAS =====");
+            System.out.println("");
+
+            System.out.println("Total de alumnos: " + estadisticas.getTotal());
+
+            System.out.printf("Edad media: %.2f años%n", estadisticas.getMedia());
+
+            System.out.println("");
+
+            System.out.println("Alumno de mayor edad:");
+            System.out.println(estadisticas.getMayor());
+
+            System.out.println("");
+
+            System.out.println("Alumno de menor edad:");
+            System.out.println(estadisticas.getMenor());
+
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
